@@ -1,0 +1,47 @@
+---
+- name: "[ {{ ansible_date_time.iso8601 }} ]: Update apt cache"
+  apt:
+    update_cache: yes
+
+- name: "[ {{ ansible_date_time.iso8601 }} ]: Install Docker prerequisites"
+  apt:
+    name:
+      - ca-certificates
+      - curl
+      - gnupg
+    state: present
+
+- name: "[ {{ ansible_date_time.iso8601 }} ]: Create keyrings directory"
+  file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: '0755'
+
+- name: "[ {{ ansible_date_time.iso8601 }} ]: Add Docker GPG key (modern method)"
+  get_url:
+    url: https://download.docker.com/linux/debian/gpg
+    dest: /etc/apt/keyrings/docker.asc
+    mode: '0644'
+
+- name: "[ {{ ansible_date_time.iso8601 }} ]: Add Docker repository"
+  apt_repository:
+    repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian bookworm stable"
+    state: present
+    filename: docker
+
+- name: "[ {{ ansible_date_time.iso8601 }} ]: Install Docker CE"
+  apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+    state: present
+    update_cache: yes
+
+- name: "[ {{ ansible_date_time.iso8601 }} ]: Start and enable Docker service"
+  systemd:
+    name: docker
+    state: started
+    enabled: yes

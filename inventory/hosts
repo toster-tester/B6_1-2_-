@@ -1,0 +1,9 @@
+[app]
+10.197.173.241
+10.197.173.242
+
+[database]
+localhost
+
+[web]
+localhost

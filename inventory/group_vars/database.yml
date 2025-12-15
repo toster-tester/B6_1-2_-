@@ -1,0 +1,4 @@
+postgresql_version: 15
+postgresql_data_dir: /var/lib/postgresql/{{ postgresql_version  }}/main
+ansible_connection: local
+#ansible_user: devops

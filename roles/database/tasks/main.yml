@@ -1,0 +1,39 @@
+---
+- name: Get current timestamp
+  command: date +"%Y-%m-%dT%H:%M:%SZ"
+  register: db_timestamp
+  run_once: true
+  delegate_to: localhost
+
+- name: "[ {{ db_timestamp.stdout }} ]: Install curl ca-certificates"
+  apt:
+    name:
+      - curl
+      - ca-certificates
+    state: present
+    update_cache: yes
+
+- name: "[ {{ db_timestamp.stdout }} ]: init psql script for ubuntu 24"
+  shell: ./scripts/psql_repos.sh
+  args:
+    chdir: "{{ role_path }}"
+
+- name: "[ {{ db_timestamp.stdout }} ]: Update apt and install PostgreSQL {{ postgresql_version }}"
+  apt:
+    name: "postgresql-{{ postgresql_version }}"
+    state: present
+    update_cache: yes
+
+- name: "[ {{ db_timestamp.stdout }} ]: Setup data directory"
+  file:
+    path: "{{ postgresql_data_dir }}"
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: '0700'
+
+- name: "[ {{ db_timestamp.stdout }} ]: Start PostgreSQL"
+  systemd:
+    name: postgresql
+    state: started
+    enabled: yes

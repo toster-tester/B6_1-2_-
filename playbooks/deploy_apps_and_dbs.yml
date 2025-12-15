@@ -1,0 +1,14 @@
+---
+- name: "1) | = = = = =  Deploy app servers (!) "
+  hosts: app
+  become: true
+  gather_facts: true
+  roles:
+    - app
+
+- name: "2) | = = = = =  Deploy database servers"
+  hosts: database
+  become: true
+  gather_facts: no #error if yes
+  roles:
+    - database

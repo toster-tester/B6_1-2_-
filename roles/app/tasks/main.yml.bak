@@ -1,0 +1,36 @@
+---
+- name: "[ {{ ansible_date_time.iso8601 }} ]: Update apt cache"
+  apt:
+    update_cache: yes
+
+- name: "[ {{ ansible_date_time.iso8601 }} ]: Install Docker dependencies"
+  apt:
+    name:
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - gnupg
+    state: present
+
+- name: "[ {{ ansible_date_time.iso8601 }} ]: Add Docker GPG key"
+  apt_key:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    state: present
+
+- name: "[ {{ ansible_date_time.iso8601 }} ]: Add Docker repository"
+  apt_repository:
+    #repo: "deb [arch=amd64] https://download.docker.com/linux/ubuntu noble stable"
+    repo: "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/debian bookworm stable"
+    state: present
+
+- name: "[ {{ ansible_date_time.iso8601 }} ]: Install Docker"
+  apt:
+    name: docker-ce
+    state: present
+    update_cache: yes
+
+- name: "[ {{ ansible_date_time.iso8601 }} ]: Start and enable Docker service"
+  systemd:
+    name: docker
+    state: started
+    enabled: yes
